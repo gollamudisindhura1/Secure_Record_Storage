@@ -22,10 +22,20 @@ router.post('/register', async (req, res) => {
     }
 
     const user = await User.create({ username, email, password });
-    const token = signToken({ username: user.username, email: user.email, _id: user._id });  
+    const token = signToken({
+      _id: user._id,
+      username: user.username,
+      email: user.email
+        });  
+    const safeUser = {
+      _id: user._id,
+      username: user.username,
+      email: user.email
+    };
 
-    res.status(201).json({ token, user: { _id: user._id, username: user.username, email: user.email } });  
+    res.status(201).json({ token, user:safeUser });  
   } catch (err) {
+    console.error('Register error:', err);
     if (err.code === 11000) {
       return res.status(400).json({ message: "Username or email already exists" });
     }
