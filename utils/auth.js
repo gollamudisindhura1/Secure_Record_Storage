@@ -1,7 +1,7 @@
 const jwt = require('jsonwebtoken');
  
 const secret = process.env.JWT_SECRET;
-const expiration = '2h';
+const expiration = '24h';
  
 module.exports = {
   authMiddleware: function (req, res, next) {
@@ -26,6 +26,9 @@ module.exports = {
     next();
   },
   signToken: function ({ username, email, _id }) {
+    if (!secret) {
+      throw new Error('JWT_SECRET is not defined in environment variables');
+    }
     const payload = { username, email, _id };
  
     return jwt.sign({ data: payload }, secret, { expiresIn: expiration });

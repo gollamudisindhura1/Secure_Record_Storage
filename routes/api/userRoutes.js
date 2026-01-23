@@ -23,12 +23,12 @@ router.post('/register', async (req, res) => {
 
     const user = await User.create({ username, email, password });
     const token = signToken({
-      _id: user._id,
+      _id: user._id.toString(),
       username: user.username,
       email: user.email
         });  
     const safeUser = {
-      _id: user._id,
+      _id: user._id.toString(),
       username: user.username,
       email: user.email
     };
@@ -63,9 +63,18 @@ router.post('/login', async (req, res) => {
     return res.status(400).json({ message: 'Incorrect email or password' });
   }
 
-  const token = signToken({ username: user.username, email: user.email, _id: user._id });  
+  const token = signToken({ 
+   _id: user._id.toString(),
+      username: user.username,
+      email: user.email
+    }); 
+      const safeUser = {
+      _id: user._id.toString(),
+      username: user.username,
+      email: user.email
+    }; 
 
-  res.json({ token, user: { _id: user._id, username: user.username, email: user.email } });  
+  res.json({ token, user: safeUser });  
 });
 
 module.exports = router;
